@@ -22,6 +22,11 @@ class NopStmtTest {
     }
 
     @Test
+    void executeReturnsEmpty() {
+        assertTrue(new NopStmt().execute(state).isEmpty());
+    }
+
+    @Test
     void testNopDoesNothing() throws MyException {
         IStmt nop = new NopStmt();
         nop.execute(state);

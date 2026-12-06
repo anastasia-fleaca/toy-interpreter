@@ -27,6 +27,11 @@ class VarDeclStmtTest {
     }
 
     @Test
+    void executeReturnsEmpty() throws MyException {
+        assertTrue(new VarDeclStmt(new IntType(), "v").execute(state).isEmpty());
+    }
+
+    @Test
     void addsDefaultValuesToSymTable() throws MyException {
         new VarDeclStmt(new IntType(), "v").execute(state);
         assertEquals(new IntValue(0), state.getSymTable().lookup("v"));

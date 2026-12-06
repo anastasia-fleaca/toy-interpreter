@@ -5,9 +5,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import interpreter.model.exp.IExp;
 import interpreter.model.exp.ValueExp;
+import interpreter.model.exp.VarExp;
 import interpreter.model.type.BoolType;
 import interpreter.model.type.IntType;
+import interpreter.model.type.StringType;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +33,12 @@ class FileStmtTest {
         file = new ValueExp(new StringValue(f.toString()));
         state = PrgState.of(new NopStmt());
         new VarDeclStmt(new IntType(), "x").execute(state);
+    }
+    @Test
+    void executeReturnsEmpty(@TempDir Path tempDir) throws MyException {
+        assertTrue(new OpenRFileStmt(file).execute(state).isEmpty());
+        assertTrue(new ReadFileStmt(file, "x").execute(state).isEmpty());
+        assertTrue(new CloseRFileStmt(file).execute(state).isEmpty());
     }
     @Test
     void readGivesTheNextNumberThenZeroAtTheEnd() throws MyException {

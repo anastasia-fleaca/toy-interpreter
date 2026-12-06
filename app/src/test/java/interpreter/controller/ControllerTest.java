@@ -56,12 +56,9 @@ class ControllerTest {
 
     @Test
     void oneStepOnEmptyStackThrowsException() throws MyException {
-        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), new MyHeap(), new NopStmt());
+        PrgState state = PrgState.of(new NopStmt());
         state.getExeStack().pop();
-        Controller controller = new Controller(new Repository(state, dir.resolve("empty.log").toString()), false);
-        assertThrows(MyException.class, () -> {
-            controller.oneStep(state);
-        });
+        assertThrows(MyException.class, state::oneStep);
     }
 
     @Test

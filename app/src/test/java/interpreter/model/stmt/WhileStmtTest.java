@@ -5,12 +5,12 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.*;
 import interpreter.model.type.IntType;
+import interpreter.model.value.BoolValue;
 import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class WhileStmtTest {
     private PrgState state;
@@ -18,6 +18,11 @@ public class WhileStmtTest {
     @BeforeEach
     void setUp() throws MyException {
         state = PrgState.of(new NopStmt());
+    }
+
+    @Test
+    void executeReturnsEmpty() throws MyException {
+        assertTrue(new WhileStmt(new ValueExp(new BoolValue(false)), new NopStmt()).execute(state).isEmpty());
     }
 
     private void run(IStmt program) throws MyException {

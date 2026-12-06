@@ -26,6 +26,11 @@ class IfStmtTest {
     }
 
     @Test
+    void executeReturnsEmpty() throws MyException {
+        assertTrue(new IfStmt(new ValueExp(new BoolValue(true)), new NopStmt(), new NopStmt()).execute(state).isEmpty());
+    }
+
+    @Test
     void ifConditionTruePushesThenBranch() throws MyException {
         IStmt thenStmt = new NopStmt();
         IStmt elseStmt = new NopStmt();

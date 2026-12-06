@@ -27,6 +27,12 @@ class AssignStmtTest {
     }
 
     @Test
+    void executeReturnsEmpty() throws MyException {
+        new VarDeclStmt(new IntType(), "v").execute(state);
+        assertTrue(new AssignStmt("v", new ValueExp(new IntValue(7))).execute(state).isEmpty());
+    }
+
+    @Test
     void assignValueToDeclaredVariable() throws MyException {
         new VarDeclStmt(new IntType(), "v").execute(state);
         IStmt assign = new AssignStmt("v", new ValueExp(new IntValue(10)));

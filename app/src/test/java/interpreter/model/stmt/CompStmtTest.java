@@ -11,8 +11,14 @@ import interpreter.model.value.IntValue;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CompStmtTest {
+    @Test
+    void executeReturnsEmpty(){
+        PrgState state = PrgState.of(new NopStmt());
+        assertTrue(new CompStmt(new NopStmt(), new NopStmt()).execute(state).isEmpty());
+    }
 
     @Test
     void compStmtPushesInCorrectOrder() throws MyException {

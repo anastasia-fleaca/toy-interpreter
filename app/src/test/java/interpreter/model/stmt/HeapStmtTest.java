@@ -17,8 +17,7 @@ import interpreter.model.value.RefValue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 class HeapStmtTest {
     private PrgState state;
@@ -26,6 +25,11 @@ class HeapStmtTest {
     void setUp() throws MyException {
         state = PrgState.of(new NopStmt());
         new VarDeclStmt(new RefType(new IntType()), "v").execute(state); // Ref int v
+    }
+    @Test
+    void executeReturnsEmpty() throws MyException {
+        assertTrue(new NewStmt("v", new ValueExp(new IntValue(10))).execute(state).isEmpty());
+        assertTrue(new WriteHeapStmt("v", new ValueExp(new IntValue(20))).execute(state).isEmpty());
     }
     @Test
     void newAllocatesAtAddressOneAndUpdatesTheVariable() throws MyException {

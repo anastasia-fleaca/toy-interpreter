@@ -24,6 +24,11 @@ class PrintStmtTest {
     }
 
     @Test
+    void executeReturnsEmpty() throws MyException {
+        assertTrue(new PrintStmt(new ValueExp(new IntValue(1))).execute(state).isEmpty());
+    }
+
+    @Test
     void printAppendsToOut() throws MyException {
         IStmt printStmt = new PrintStmt(new ValueExp(new IntValue(42)));
         printStmt.execute(state);
