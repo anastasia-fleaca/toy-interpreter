@@ -11,4 +11,5 @@ public interface IDictionary<K,V> {
     boolean isDefined(K x);
     void remove(K key) throws ADTException;
     Map<K, V> toMap();
+    IDictionary<K, V> copy();
 }

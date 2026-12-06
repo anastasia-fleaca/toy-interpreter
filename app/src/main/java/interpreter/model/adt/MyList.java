@@ -9,28 +9,28 @@ public class MyList<T> implements IList<T> {
     private final ArrayList<T> list = new ArrayList<>();
 
     @Override
-    public void add(T element) {
+    public synchronized void add(T element) {
         list.add(element);
     }
 
     @Override
-    public T get(int index) throws ADTException {
+    public synchronized T get(int index) throws ADTException {
         if  (index < 0 || index >= size()) throw new ADTException("index out of bounds");
         return list.get(index);
     }
 
     @Override
-    public int size() {
+    public synchronized int size() {
         return list.size();
     }
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
         return list.toString();
     }
 
     @Override
-    public List<T> toList() {
+    public synchronized List<T> toList() {
         return new ArrayList<>(list);
     }
 }
