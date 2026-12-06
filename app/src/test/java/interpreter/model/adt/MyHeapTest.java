@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.Executors;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -37,12 +38,13 @@ public class MyHeapTest {
     }
 
     @Test
-    void concurrentAllocateCallsGiveDistinctAddresses() {
-        try (var pool = Executors.newFixedThreadPool(8)) {
-            for (int i = 0; i < 10000; i++) {
-                pool.submit(() -> heap.allocate(new IntValue(1)));
-            }
-        }
-        assertEquals(10000, heap.getContent().size());
+    void concurrentAllocationsGetDistinctAddresses() {
+        IHeap heap = new MyHeap();
+        try (var executor = Executors.newFixedThreadPool(8)) {
+            IntStream.range(0, 10_000).forEach(i ->
+                    executor.submit(() -> heap.allocate(new IntValue(i))));
+        } // waits for all the tasks
+        assertEquals(10_000, heap.getContent().size()); // no allocation is lost
     }
+
 }

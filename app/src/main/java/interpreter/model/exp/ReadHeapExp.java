@@ -19,4 +19,9 @@ public record ReadHeapExp(IExp exp) implements IExp {
         }
         return heap.get(ref.address());
     }
+
+    @Override
+    public String toString() {
+        return "rH(" + exp + ")";
+    }
 }

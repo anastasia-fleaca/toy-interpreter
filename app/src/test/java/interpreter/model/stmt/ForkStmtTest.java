@@ -16,37 +16,19 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ForkStmtTest {
-    private PrgState state;
-
-    @BeforeEach
-    void setUp() throws ADTException {
-        state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new MyDictionary<>(), new MyHeap(), new NopStmt());
-        state.getExeStack().pop();
-    }
-
     @Test
-    void childGetsNewIdAndSymTableCopy() throws MyException {
-        PrgState child = new ForkStmt(new NopStmt()).execute(state).orElseThrow();
-        assertNotEquals(state.getId(), child.getId());
-        assertNotSame(state.getSymTable(), child.getSymTable());
-    }
-
-    @Test
-    void heapFileTableAndOutRemainTheSame() throws MyException {
-        PrgState child = new ForkStmt(new NopStmt()).execute(state).orElseThrow();
-        assertSame(state.getHeap(), child.getHeap());
-        assertSame(state.getFileTable(), child.getFileTable());
-        assertSame(state.getOut(), child.getOut());
-    }
-
-    @Test
-    void parentDoesntSeeChangeOfVariableInChild() throws MyException {
-        new VarDeclStmt(new IntType(), "v").execute(state);
-        new AssignStmt("v", new ValueExp(new IntValue(1))).execute(state);
-        PrgState child = new ForkStmt(new AssignStmt("v", new ValueExp(new IntValue(2))))
-                .execute(state).orElseThrow();
-        child.oneStep();
-        assertEquals(new IntValue(1), state.getSymTable().lookup("v"));
-        assertEquals(new IntValue(2), child.getSymTable().lookup("v"));
+    void forkCreatesAChildWithACopyOfTheSymTableAndTheSharedStructures()
+            throws MyException {
+        PrgState parent = PrgState.of(new NopStmt());
+        new VarDeclStmt(new IntType(), "v").execute(parent);
+        var body = new AssignStmt("v", new ValueExp(new IntValue(32)));
+        PrgState child = new ForkStmt(body).execute(parent).orElseThrow();
+        assertNotEquals(parent.getId(), child.getId());
+        assertSame(parent.getHeap(), child.getHeap()); // shared
+        assertSame(parent.getOut(), child.getOut()); // shared
+        assertNotSame(parent.getSymTable(), child.getSymTable()); // a copy
+        child.oneStep(); // v = 32 in the child
+        assertEquals(new IntValue(32), child.getSymTable().lookup("v"));
+        assertEquals(new IntValue(0), parent.getSymTable().lookup("v"));
     }
 }

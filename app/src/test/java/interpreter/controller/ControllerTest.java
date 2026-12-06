@@ -172,5 +172,18 @@ class ControllerTest {
         assertEquals(new IntValue(1), state.getOut().get(3));
         assertEquals(new IntValue(0), state.getOut().get(4));
     }
+
+    @Test
+    void ex11ForkSharesHeapAndIsolatesSymTable() throws MyException, InterruptedException {
+        PrgState state = run(Examples.EX11);
+        assertTrue(state.getExeStack().isEmpty());
+        assertEquals(4, state.getOut().toList().size());
+        assertEquals(List.of(
+                new IntValue(10),
+                new IntValue(30),
+                new IntValue(32),
+                new IntValue(30)
+        ), state.getOut().toList());
+    }
 }
 
