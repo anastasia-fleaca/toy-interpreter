@@ -8,15 +8,17 @@ import interpreter.model.adt.IList;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record PrintStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         IList<IValue> out = state.getOut();
         IHeap heap = state.getHeap();
         IValue val = exp.eval(symTable,heap);
         out.add(val);
-        return state;
+        return Optional.empty();
     }
     @Override public String toString() { return "print "+exp; }
 }

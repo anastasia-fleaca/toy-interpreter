@@ -10,9 +10,11 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 
+import java.util.Optional;
+
 public record IfStmt(IExp cond, IStmt thenS, IStmt elseS) implements  IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         IDictionary<String, IValue> symTable = state.getSymTable();
         IStack<IStmt> exeStack = state.getExeStack();
         IHeap heap = state.getHeap();
@@ -20,7 +22,7 @@ public record IfStmt(IExp cond, IStmt thenS, IStmt elseS) implements  IStmt {
         if (!(c instanceof BoolValue(boolean isTrue))) throw new StatementException("condition in if statement is not boolean");
         if(isTrue) exeStack.push(thenS);
         else exeStack.push(elseS);
-        return state;
+        return Optional.empty();
     }
     @Override public String toString() { return "if "+cond.toString()+" then "+thenS.toString()+" else "+elseS.toString(); }
 }

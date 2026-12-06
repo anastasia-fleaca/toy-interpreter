@@ -37,6 +37,7 @@ public final class GarbageCollector {
                     .map(v -> ((RefValue) v).address())
                     .filter(addr -> addr != 0)
                     .collect(Collectors.toSet());
+
             for (int addr : nextAddrs) {
                 if (reachable.add(addr)) {
                     added = true;
