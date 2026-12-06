@@ -6,8 +6,10 @@ import interpreter.model.adt.MyDictionary;
 import interpreter.model.adt.MyHeap;
 import interpreter.model.adt.MyList;
 import interpreter.model.adt.MyStack;
-import interpreter.model.stmt.IStmt;
-import interpreter.model.stmt.NopStmt;
+import interpreter.model.exp.ReadHeapExp;
+import interpreter.model.exp.ValueExp;
+import interpreter.model.exp.VarExp;
+import interpreter.model.stmt.*;
 import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
 import interpreter.model.value.IntValue;
@@ -19,6 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,7 +29,7 @@ class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo,false).allStep(); // display off
@@ -34,21 +37,48 @@ class ControllerTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void removeCompletedPrgKeepsOnlyRunningStates() throws Exception {
+        PrgState running = PrgState.of(new NopStmt());
+        PrgState finished = PrgState.of(new NopStmt());
+        finished.getExeStack().pop();
+        var repo = new Repository(running, dir.resolve("scheduler.log").toString());
+        var controller = new Controller(repo, false);
+        List<PrgState> kept = controller.removeCompletedPrg(List.of(running, finished));
+        assertEquals(1, kept.size());
+        assertSame(running, kept.getFirst());
+    }
+
+    @Test
+    void garbageCollectorKeepsLocationReachableOnlyFromChildSymTable() throws Exception {
+        IStmt program = new CompStmt(
+                new ForkStmt(new CompStmt(
+                        new VarDeclStmt(new RefType(new IntType()), "c"),
+                        new CompStmt(
+                                new NewStmt("c", new ValueExp(new IntValue(99))),
+                                new PrintStmt(new ReadHeapExp(new VarExp("c")))
+                        )
+                )),
+                new CompStmt(new NopStmt(), new CompStmt(new NopStmt(), new NopStmt()))
+        );
+        assertEquals(List.of(new IntValue(99)), run(program).getOut().toList());
+    }
+
+    @Test
+    void example1PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX1);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX2);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX3);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
@@ -91,14 +121,14 @@ class ControllerTest {
     }
 
     @Test
-    void ex5EvaluatesRelationalExpressionAndPrintsFive() throws MyException {
+    void ex5EvaluatesRelationalExpressionAndPrintsFive() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX5);
         assertEquals(1, state.getOut().toList().size());
         assertEquals(new IntValue(5), state.getOut().get(0));
     }
 
     @Test
-    void ex6AllocatesAndReadsHeap() throws MyException {
+    void ex6AllocatesAndReadsHeap() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX6);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(1, state.getOut().toList().size());
@@ -106,7 +136,7 @@ class ControllerTest {
     }
 
     @Test
-    void ex7PrintsNestedReferenceValues() throws MyException {
+    void ex7PrintsNestedReferenceValues() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX7);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(2, state.getOut().toList().size());
@@ -115,7 +145,7 @@ class ControllerTest {
     }
 
     @Test
-    void ex8ReadsAndUpdatesHeap() throws MyException {
+    void ex8ReadsAndUpdatesHeap() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX8);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(2, state.getOut().toList().size());
@@ -124,7 +154,7 @@ class ControllerTest {
     }
 
     @Test
-    void ex9PreservesTransitivelyReferencedHeapValue() throws MyException {
+    void ex9PreservesTransitivelyReferencedHeapValue() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX9);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(1, state.getOut().toList().size());
@@ -132,7 +162,7 @@ class ControllerTest {
     }
 
     @Test
-    void ex10WhileLoopCountsDownToZero() throws MyException {
+    void ex10WhileLoopCountsDownToZero() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX10);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(5, state.getOut().toList().size());

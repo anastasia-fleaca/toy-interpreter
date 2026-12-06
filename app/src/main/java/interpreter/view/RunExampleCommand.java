@@ -21,7 +21,11 @@ public class RunExampleCommand extends Command {
             controller.allStep();
         } catch (MyException e) {
             System.out.println("Error: " + e.getMessage());
-        } catch (Exception e) {
+        }
+        catch (InterruptedException e) {
+            System.out.println("Interrupted");
+        }
+        catch (Exception e) {
             System.out.println("Unexpected error: " + e.getMessage());
         }
     }
